@@ -1,0 +1,118 @@
+# Diablo-style ARPG profile.
+#
+# Tuned around: top-down click-to-move combat, a red HP globe on the lower
+# left, a blue resource globe on the lower right, a hotbar for skills 1-4
+# and potions on Q.
+#
+# Bar regions are sized for a 1920x1080 client. Re-snip if your resolution
+# differs; use the Capture tab in the GUI to crop new templates.
+
+name: diablo_arpg
+description: ARPG bossing/clear loop. Spams skills, drinks potions, retreats low.
+tick_hz: 12
+templates_dir: templates/diablo_arpg
+
+capture:
+  left: 0
+  top: 0
+  width: 1920
+  height: 1080
+
+bars:
+  hp:
+    x: 110
+    y: 940
+    w: 120
+    h: 110
+    color: red
+    orientation: horizontal
+  resource:
+    x: 1690
+    y: 940
+    w: 120
+    h: 110
+    color: blue
+    orientation: horizontal
+
+templates:
+  boss_bar:
+    path: boss_bar.png
+    threshold: 0.78
+  elite_pack:
+    path: elite_pack.png
+    threshold: 0.80
+  loading_screen:
+    path: loading_screen.png
+    threshold: 0.85
+  dead_screen:
+    path: dead_screen.png
+    threshold: 0.85
+
+defaults:
+  primary_attack_key: "1"
+  secondary_key: "2"
+  cooldown_key: "3"
+  defensive_key: "4"
+  potion_key: "q"
+  evade_key: "space"
+
+rules:
+  - name: stop_on_loading
+    priority: 100
+    cooldown: 0.5
+    when:
+      sees: [loading_screen]
+    do:
+      - { type: log, message: "Loading screen detected - idling" }
+      - { type: wait, seconds: 0.5 }
+
+  - name: stop_on_death
+    priority: 100
+    cooldown: 2.0
+    when:
+      sees: [dead_screen]
+    do:
+      - { type: log, message: "Death detected - stopping for safety" }
+      - { type: wait, seconds: 2.0 }
+
+  - name: drink_potion
+    priority: 90
+    cooldown: 8.0
+    when:
+      bars: { hp: { lt: 0.45 } }
+    do:
+      - { type: press, key: q }
+
+  - name: emergency_defensive
+    priority: 85
+    cooldown: 12.0
+    when:
+      bars: { hp: { lt: 0.35 } }
+    do:
+      - { type: press, key: "4" }
+      - { type: press, key: space }
+
+  - name: burst_on_boss
+    priority: 70
+    cooldown: 15.0
+    when:
+      sees: [boss_bar]
+      bars: { hp: { gt: 0.5 } }
+    do:
+      - { type: press, key: "3" }
+      - { type: press, key: "2" }
+
+  - name: focus_elites
+    priority: 50
+    cooldown: 0.0
+    when:
+      sees: [elite_pack]
+    do:
+      - { type: click_match, match: elite_pack, button: right }
+
+  - name: basic_attack
+    priority: 10
+    cooldown: 0.0
+    when: {}
+    do:
+      - { type: press, key: "1", hold: 0.05 }

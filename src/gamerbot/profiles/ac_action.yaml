@@ -1,0 +1,116 @@
+# Assassin's-Creed-style action profile.
+#
+# Tuned around: 3rd-person melee with light attack, heavy attack, parry/dodge,
+# and a stamina bar. Defaults to keyboard mapping; remap if you're on a pad.
+
+name: ac_action
+description: Action-melee loop. Light spam, parry on red icon, heal low.
+tick_hz: 15
+templates_dir: templates/ac_action
+
+capture:
+  left: 0
+  top: 0
+  width: 1920
+  height: 1080
+
+bars:
+  hp:
+    x: 60
+    y: 980
+    w: 260
+    h: 18
+    color: red
+    orientation: horizontal
+  stamina:
+    x: 60
+    y: 1010
+    w: 260
+    h: 12
+    color: yellow
+    orientation: horizontal
+
+templates:
+  parry_prompt:
+    path: parry_prompt.png
+    threshold: 0.82
+  heavy_telegraph:
+    path: heavy_telegraph.png
+    threshold: 0.82
+  enemy_locked:
+    path: enemy_locked.png
+    threshold: 0.78
+  cinematic_bars:
+    path: cinematic_bars.png
+    threshold: 0.85
+
+defaults:
+  light_attack: "j"
+  heavy_attack: "k"
+  parry_key: "l"
+  dodge_key: "space"
+  heal_key: "h"
+  lock_on: "t"
+
+rules:
+  - name: idle_in_cinematic
+    priority: 100
+    cooldown: 1.0
+    when:
+      sees: [cinematic_bars]
+    do:
+      - { type: log, message: "Cinematic detected - holding inputs" }
+      - { type: wait, seconds: 1.0 }
+
+  - name: heal_low
+    priority: 95
+    cooldown: 10.0
+    when:
+      bars: { hp: { lt: 0.4 } }
+    do:
+      - { type: press, key: h }
+
+  - name: parry_red
+    priority: 90
+    cooldown: 0.6
+    when:
+      sees: [parry_prompt]
+    do:
+      - { type: press, key: l, hold: 0.06 }
+
+  - name: dodge_heavy
+    priority: 85
+    cooldown: 0.8
+    when:
+      sees: [heavy_telegraph]
+    do:
+      - { type: press, key: space }
+
+  - name: lock_target
+    priority: 60
+    cooldown: 2.0
+    when:
+      not_sees: [enemy_locked]
+    do:
+      - { type: press, key: t }
+
+  - name: light_combo
+    priority: 30
+    cooldown: 0.4
+    when:
+      sees: [enemy_locked]
+      bars: { stamina: { gt: 0.2 } }
+    do:
+      - { type: press, key: j }
+      - { type: wait, seconds: 0.15 }
+      - { type: press, key: j }
+      - { type: wait, seconds: 0.2 }
+      - { type: press, key: k }
+
+  - name: regen_stamina
+    priority: 20
+    cooldown: 1.0
+    when:
+      bars: { stamina: { lt: 0.2 } }
+    do:
+      - { type: press, key: space }

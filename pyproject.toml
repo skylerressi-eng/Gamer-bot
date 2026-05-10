@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gamerbot"
+version = "0.1.0"
+description = "Screen-capture + computer-vision combat automation for single-player games."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "GamerBot" }]
+dependencies = [
+    "mss>=9.0.1",
+    "opencv-python>=4.8.0",
+    "numpy>=1.24.0",
+    "Pillow>=10.0.0",
+    "pynput>=1.7.6",
+    "PyYAML>=6.0",
+    "pyautogui>=0.9.54",
+]
+
+[project.scripts]
+gamerbot = "gamerbot.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"gamerbot.profiles" = ["*.yaml"]

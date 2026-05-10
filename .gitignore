@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+build/
+dist/
+*.egg
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# PyInstaller
+*.spec.bak
+installer/build/
+installer/dist/
+GamerBotSetup*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# User data
+logs/
+*.log
+templates/captured/
+config.local.yaml

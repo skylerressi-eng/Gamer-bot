@@ -1,0 +1,49 @@
+# Starter profile - copy this to your_game.yaml and edit.
+#
+# Workflow:
+#   1. Use the Capture tab in the GUI to crop your HUD elements.
+#   2. Save them under templates/your_game/ (PNG, lossless).
+#   3. Update bar regions to match where your HP/MP/stamina actually sits.
+#   4. Add rules. Rules are evaluated by priority (higher first); the first
+#      matching rule per tick fires its action list.
+
+name: generic
+description: Empty starter profile. Edit me.
+tick_hz: 10
+templates_dir: templates/generic
+
+capture:
+  left: 0
+  top: 0
+  width: 1920
+  height: 1080
+
+bars:
+  hp:
+    x: 100
+    y: 1000
+    w: 200
+    h: 20
+    color: red
+
+templates: {}
+
+defaults:
+  attack_key: "1"
+  heal_key: "q"
+
+rules:
+  - name: heal_when_low
+    priority: 90
+    cooldown: 5.0
+    when:
+      bars: { hp: { lt: 0.4 } }
+    do:
+      - { type: press, key: q }
+
+  - name: basic_attack
+    priority: 10
+    cooldown: 0.0
+    when: {}
+    do:
+      - { type: press, key: "1" }
