@@ -60,6 +60,22 @@ python installer/build_installer.py
 
 Produces `installer/dist/GamerBotSetup.exe` (Windows) using PyInstaller.
 
+## The "where is X?" overlay
+
+A floating blue circle that sits on top of your game. Drag it to any corner.
+Click it to open a search box, type a template name (e.g. `boss_bar` or
+`elite_pack`), and a pulsing arrow points at it on your screen for a few
+seconds. Right-click the circle to close it.
+
+Launch from the GUI ("Open overlay" button) or directly:
+
+```bash
+gamerbot --overlay --templates ./templates/diablo_arpg
+```
+
+The dropdown auto-fills with every `.png` it finds under the templates
+folder, so anything you've snipped previously is one click away.
+
 ## How it works
 
 1. **Capture** — `mss` grabs the game window or a screen region at 30 FPS.

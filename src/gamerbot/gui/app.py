@@ -84,6 +84,7 @@ class App:
         self.start_btn.pack(side="left")
         self.stop_btn = ttk.Button(btns, text="Stop", command=self.stop, state="disabled")
         self.stop_btn.pack(side="left", padx=(8, 0))
+        ttk.Button(btns, text="Open overlay", command=self._open_overlay).pack(side="left", padx=(8, 0))
 
         self.state_var = tk.StringVar(value="Idle")
         ttk.Label(btns, textvariable=self.state_var, foreground="#555").pack(side="right")
@@ -161,6 +162,20 @@ class App:
         self.start_btn.configure(state="normal")
         self.stop_btn.configure(state="disabled")
         self.state_var.set("Idle")
+
+    def _open_overlay(self) -> None:
+        # Spawn the overlay in its own process so its mainloop doesn't fight ours.
+        import subprocess
+        import sys as _sys
+        cmd = [_sys.executable, "-m", "gamerbot", "--overlay"]
+        tdir = self.templates_var.get().strip()
+        if tdir:
+            cmd += ["--templates", tdir]
+        try:
+            subprocess.Popen(cmd, close_fds=True)
+            self._status("Overlay launched - drag the blue circle, click to search")
+        except Exception as exc:
+            messagebox.showerror("Overlay failed", str(exc))
 
     def _on_close(self) -> None:
         try:
