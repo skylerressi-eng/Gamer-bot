@@ -81,7 +81,7 @@ rules:
     when:
       bars: { hp: { lt: 0.45 } }
     do:
-      - { type: press, key: q }
+      - { type: press, key: "${potion_key}" }
 
   - name: emergency_defensive
     priority: 85
@@ -89,8 +89,8 @@ rules:
     when:
       bars: { hp: { lt: 0.35 } }
     do:
-      - { type: press, key: "4" }
-      - { type: press, key: space }
+      - { type: press, key: "${defensive_key}" }
+      - { type: press, key: "${evade_key}" }
 
   - name: burst_on_boss
     priority: 70
@@ -99,8 +99,8 @@ rules:
       sees: [boss_bar]
       bars: { hp: { gt: 0.5 } }
     do:
-      - { type: press, key: "3" }
-      - { type: press, key: "2" }
+      - { type: press, key: "${cooldown_key}" }
+      - { type: press, key: "${secondary_key}" }
 
   - name: focus_elites
     priority: 50
@@ -115,4 +115,4 @@ rules:
     cooldown: 0.0
     when: {}
     do:
-      - { type: press, key: "1", hold: 0.05 }
+      - { type: press, key: "${primary_attack_key}", hold: 0.05 }

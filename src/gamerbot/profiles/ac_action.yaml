@@ -68,7 +68,7 @@ rules:
     when:
       bars: { hp: { lt: 0.4 } }
     do:
-      - { type: press, key: h }
+      - { type: press, key: "${heal_key}" }
 
   - name: parry_red
     priority: 90
@@ -76,7 +76,7 @@ rules:
     when:
       sees: [parry_prompt]
     do:
-      - { type: press, key: l, hold: 0.06 }
+      - { type: press, key: "${parry_key}", hold: 0.06 }
 
   - name: dodge_heavy
     priority: 85
@@ -84,7 +84,7 @@ rules:
     when:
       sees: [heavy_telegraph]
     do:
-      - { type: press, key: space }
+      - { type: press, key: "${dodge_key}" }
 
   - name: lock_target
     priority: 60
@@ -92,7 +92,7 @@ rules:
     when:
       not_sees: [enemy_locked]
     do:
-      - { type: press, key: t }
+      - { type: press, key: "${lock_on}" }
 
   - name: light_combo
     priority: 30
@@ -101,11 +101,11 @@ rules:
       sees: [enemy_locked]
       bars: { stamina: { gt: 0.2 } }
     do:
-      - { type: press, key: j }
+      - { type: press, key: "${light_attack}" }
       - { type: wait, seconds: 0.15 }
-      - { type: press, key: j }
+      - { type: press, key: "${light_attack}" }
       - { type: wait, seconds: 0.2 }
-      - { type: press, key: k }
+      - { type: press, key: "${heavy_attack}" }
 
   - name: regen_stamina
     priority: 20
@@ -113,4 +113,4 @@ rules:
     when:
       bars: { stamina: { lt: 0.2 } }
     do:
-      - { type: press, key: space }
+      - { type: press, key: "${dodge_key}" }

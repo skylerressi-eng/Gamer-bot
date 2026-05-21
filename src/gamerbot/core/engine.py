@@ -165,7 +165,9 @@ class Engine:
         elif kind == "click_match":
             match = ctx["matches"].get(action["match"])
             if match:
-                self.input.move(match.center[0], match.center[1])
+                region = self.capture.region
+                cx, cy = match.center
+                self.input.move(region.left + cx, region.top + cy)
                 self.input.click(action.get("button", "left"))
         elif kind == "wait":
             time.sleep(float(action.get("seconds", 0.1)))

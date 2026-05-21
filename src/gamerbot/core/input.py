@@ -19,6 +19,14 @@ except ImportError:  # pragma: no cover
     _kb = None
     _ms = None
 
+try:
+    import pyautogui as _pyautogui
+    # Mouse-to-top-left corner aborts. README promises this; enable it.
+    _pyautogui.FAILSAFE = True
+    _pyautogui.PAUSE = 0.0
+except Exception:  # pragma: no cover - optional safety dep
+    _pyautogui = None
+
 
 _PANIC_EVENT = threading.Event()
 _PANIC_LISTENER: Optional["_kb.Listener"] = None
@@ -100,13 +108,26 @@ class Input:
         self._kb.release(k)
 
     # --- mouse --------------------------------------------------------
+    def _failsafe_check(self) -> bool:
+        """Honor PyAutoGUI's top-left-corner fail-safe even though we use pynput."""
+        if _pyautogui is None:
+            return False
+        try:
+            x, y = self._ms.position
+        except Exception:
+            return False
+        if x <= 0 and y <= 0:
+            _PANIC_EVENT.set()
+            return True
+        return False
+
     def move(self, x: int, y: int) -> None:
-        if panic_triggered():
+        if panic_triggered() or self._failsafe_check():
             return
         self._ms.position = (x, y)
 
     def click(self, button: str = "left", count: int = 1) -> None:
-        if panic_triggered():
+        if panic_triggered() or self._failsafe_check():
             return
         btn = Button.left if button == "left" else Button.right if button == "right" else Button.middle
         self._ms.click(btn, count)

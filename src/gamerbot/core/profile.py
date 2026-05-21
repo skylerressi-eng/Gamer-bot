@@ -6,8 +6,8 @@
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
-from importlib import resources
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -37,7 +37,18 @@ class Profile:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "Profile":
-        rules = [Rule(**r) for r in data.get("rules", [])]
+        defaults = data.get("defaults", {}) or {}
+        rules: List[Rule] = []
+        for raw in data.get("rules", []):
+            rules.append(
+                Rule(
+                    name=raw["name"],
+                    when=raw.get("when") or {},
+                    do=_resolve_defaults(raw.get("do", []), defaults),
+                    cooldown=float(raw.get("cooldown", 0.0)),
+                    priority=int(raw.get("priority", 0)),
+                )
+            )
         return cls(
             name=data["name"],
             description=data.get("description", ""),
@@ -47,8 +58,31 @@ class Profile:
             bars=data.get("bars", {}),
             templates=data.get("templates", {}),
             rules=rules,
-            defaults=data.get("defaults", {}),
+            defaults=defaults,
         )
+
+
+_PLACEHOLDER_RE = re.compile(r"\$\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
+
+
+def _resolve_defaults(steps: List[Dict[str, Any]], defaults: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Replace ${key} placeholders in action step values using the defaults map.
+
+    Lets a profile define `defaults: { potion_key: q }` and write
+    `{ type: press, key: "${potion_key}" }` in rules. Unknown placeholders are
+    left intact so misconfiguration is obvious.
+    """
+    def sub(val: Any) -> Any:
+        if isinstance(val, str):
+            return _PLACEHOLDER_RE.sub(
+                lambda m: str(defaults.get(m.group(1), m.group(0))), val
+            )
+        return val
+
+    out = []
+    for step in steps:
+        out.append({k: sub(v) for k, v in step.items()})
+    return out
 
 
 def _profiles_root() -> Path:

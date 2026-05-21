@@ -211,7 +211,18 @@ class CornerCircle:
         self.canvas.bind("<ButtonRelease-1>", self._on_release)
         self.canvas.bind("<Button-3>", self._on_right_click)
 
-        self.capture = ScreenCapture()
+        try:
+            self.capture = ScreenCapture()
+        except Exception as exc:
+            from tkinter import messagebox
+            messagebox.showerror(
+                "Overlay failed to start",
+                "Could not access the screen for capture.\n\n"
+                f"{exc}\n\n"
+                "Install runtime deps with: pip install -e .",
+            )
+            self.root.destroy()
+            raise
         self.templates = TemplateBank(self.templates_root)
 
     # --- drag / click ----------------------------------------------------
